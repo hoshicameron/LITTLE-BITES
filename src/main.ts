@@ -616,7 +616,7 @@ class LittleBites {
         return self.world.project(anchor);
       },
       projectDish(index: number) {
-        return self.world.project(new THREE.Vector3(2.72, 1.7, 1.16 - index * 0.06));
+        return self.world.project(new THREE.Vector3(2.34, 1.7, 1.0 - index * 0.06));
       },
       giveMoney(n: number) {
         self.progress.money += n;
@@ -683,13 +683,17 @@ class LittleBites {
           tick();
         }
         for (let ci = 0; ci < order.components.length; ci++) {
-          if (order.components[ci].state !== 'pending') continue;
+          const compState = order.components[ci].state;
+          if (compState === 'done') continue;
           const station = order.components[ci].spec.station;
-          const index = s.stations[station].findIndex((slot) => slot.status === 'empty');
+          const inProgress = s.stations[station].findIndex(
+            (slot) => slot.orderId === order.id && slot.componentIndex === ci,
+          );
+          const index = compState === 'cooking' ? inProgress : s.stations[station].findIndex((slot) => slot.status === 'empty');
           if (index < 0) return false;
           const slot = () => s.stations[station][index];
           const live = () => slot().status === 'cooking' || slot().status === 'ready';
-          s.interactStation(station, index);
+          if (compState === 'pending') s.interactStation(station, index);
           const spec = order.components[ci].spec;
           if (spec.flip) {
             let g = 0;

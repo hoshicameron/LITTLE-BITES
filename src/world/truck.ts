@@ -202,8 +202,8 @@ export class Truck {
     const g = new THREE.Group();
     const stripes = 8;
     const width = 4.9;
-    const depth = 1.5;
-    const angle = 0.34;
+    const depth = 1.18;
+    const angle = 0.3;
     const stripeW = width / stripes;
     for (let i = 0; i < stripes; i++) {
       const color = i % 2 === 0 ? this.awningColor : 0xfffaf0;
@@ -219,13 +219,13 @@ export class Truck {
     for (let i = 0; i < stripes * 2; i++) {
       add(g, sphere(stripeW / 2.6, 10), toon(i % 2 === 0 ? this.awningColor : 0xfffaf0), [-width / 2 + stripeW / 2 + (i * stripeW) / 2, -0.03, depth / 2], [0, 0, 0], [1, 0.5, 0.6]);
     }
-    g.position.set(0.63, 2.8, 1.02);
+    g.position.set(0.63, 2.92, 0.96);
     g.rotation.x = angle;
     this.awningMesh = g;
     this.group.add(g);
     // slim support struts tucked at the ends of the awning
-    add(this.group, cylinder(0.028, 0.028, 0.9, 6), toon(0xbfa88f), [-1.98, 2.42, 1.6], [0.55, 0, 0]);
-    add(this.group, cylinder(0.028, 0.028, 0.9, 6), toon(0xbfa88f), [2.62, 2.42, 1.6], [0.55, 0, 0]);
+    add(this.group, cylinder(0.028, 0.028, 0.8, 6), toon(0xbfa88f), [-1.98, 2.56, 1.4], [0.5, 0, 0]);
+    add(this.group, cylinder(0.028, 0.028, 0.8, 6), toon(0xbfa88f), [2.62, 2.56, 1.4], [0.5, 0, 0]);
   }
 
   private buildSign(): void {
@@ -297,11 +297,9 @@ export class Truck {
     const face = new THREE.Mesh(new THREE.PlaneGeometry(0.53, 0.74), mat);
     face.position.z = 0.045;
     g.add(face);
-    g.position.set(3.02, 1.55, 1.34);
-    g.rotation.y = 0.55;
+    g.position.set(-2.33, 1.78, 1.19);
+    g.rotation.y = 0;
     this.group.add(g);
-    add(this.group, cylinder(0.03, 0.03, 1.4, 6), toon(0x8a6a52), [2.98, 0.7, 1.28]);
-    add(this.group, cylinder(0.22, 0.26, 0.06, 12), toon(0x8a6a52), [2.98, 0.04, 1.28]);
   }
 
   private buildDetails(): void {

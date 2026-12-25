@@ -44,7 +44,7 @@ export class Environment {
     add(g, cylinder(11.5, 11.5, 0.1, 48), toon(location.palette.ground2), [1.2, 0.03, 1.6]);
     // stepping stones leading past the truck
     for (let i = 0; i < 9; i++) {
-      const stone = add(g, cylinder(randRange(rng, 0.4, 0.62), randRange(rng, 0.42, 0.64), 0.07, 9), toon(0xe9dcc3), [2.4 + i * 1.15, 0.05, 3.4 + Math.sin(i * 1.3) * 0.5]);
+      const stone = add(g, cylinder(randRange(rng, 0.4, 0.62), randRange(rng, 0.42, 0.64), 0.07, 9), toon(0xe9dcc3), [2.0 + i * 1.1, 0.05, 4.15 + Math.sin(i * 1.3) * 0.35]);
       stone.rotation.y = rng() * Math.PI;
     }
     for (let i = 0; i < 22; i++) {
@@ -338,7 +338,7 @@ export class Environment {
     for (let i = 0; i < 3; i++) {
       add(board, roundedBox(0.4 - i * 0.08, 0.03, 0.01, 0.01), toon(0xffe6b8), [0, 0.72 - i * 0.14, 0.06], [0.16, 0, 0]);
     }
-    board.position.set(2.35, 0, 3.15);
+    board.position.set(-3.7, 0, 3.5);
     board.rotation.y = -0.5;
     this.group.add(board);
 
@@ -372,9 +372,9 @@ export class Environment {
       g.position.set(x, 0, z);
       this.group.add(g);
     };
-    for (let i = 0; i < 3; i++) post(4.4 + i * 1.7, 3.85);
+    for (let i = 0; i < 3; i++) post(2.5 + i * 1.75, 3.62);
     for (let i = 0; i < 2; i++) {
-      const rope = add(this.group, cylinder(0.02, 0.02, 1.72, 5), toon(0xe85c7a), [5.25 + i * 1.7, 0.5, 3.85], [0, 0, Math.PI / 2]);
+      const rope = add(this.group, cylinder(0.02, 0.02, 1.75, 5), toon(0xe85c7a), [3.37 + i * 1.75, 0.5, 3.62], [0, 0, Math.PI / 2]);
       rope.castShadow = false;
     }
   }

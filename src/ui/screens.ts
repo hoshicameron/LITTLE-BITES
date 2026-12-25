@@ -512,7 +512,7 @@ export class Screens {
         ${data.day.goal.money ? `<div class="goal-item"><span class="tick">•</span><span>Earn ${data.day.goal.money} coins</span></div>` : ''}
         ${data.day.goal.served ? `<div class="goal-item"><span class="tick">•</span><span>Serve ${data.day.goal.served} customers</span></div>` : ''}
         ${data.day.goal.satisfaction ? `<div class="goal-item"><span class="tick">•</span><span>Keep satisfaction above ${pct(data.day.goal.satisfaction)}</span></div>` : ''}
-        <div class="goal-item"><span class="tick">•</span><span>Bonus if you hit the goals: ${data.day.reward} coins</span></div>
+        <div class="goal-item"><span class="tick">•</span><span>Bonus for a perfect day: ${data.day.reward} coins</span></div>
       </div>
       <div class="modal-actions" style="justify-content:center;margin-top:18px">
         <button class="btn btn-primary" data-testid="day-start" style="font-size:20px;padding:15px 34px">${icon('play')} Start Service</button>
@@ -532,7 +532,7 @@ export class Screens {
     this.clearAll();
     const screen = el('div', 'screen');
     const modal = el('div', 'modal');
-    const stars = Math.max(1, Math.min(5, Math.round(result.satisfaction * 5)));
+    const stars = Math.max(1, Math.min(5, Math.round(result.satisfaction * 5 + (result.goalMet ? 0 : -0.9))));
     modal.dataset.testid = 'results-modal';
     modal.innerHTML = `
       <h2>Day ${result.day} complete</h2>

@@ -1,0 +1,53 @@
+// Captures every screen for manual visual review into .qa/.
+import { chromium } from '@playwright/test';
+const browser = await chromium.launch({ args: ['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'] });
+const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+const errors = [];
+page.on('pageerror', e => errors.push('PAGEERROR ' + e.message));
+page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+const shot = async (name) => { await page.waitForTimeout(450); await page.screenshot({ path: `.qa/${name}.png` }); };
+await page.goto('http://127.0.0.1:12000/', { waitUntil: 'networkidle' });
+await page.evaluate(() => localStorage.clear());
+await page.reload({ waitUntil: 'networkidle' });
+await page.waitForTimeout(1200);
+await shot('01-title');
+await page.click('[data-testid="title-new"]');
+await shot('02-hub');
+await page.click('[data-testid="tab-menu"]'); await shot('03-hub-menu');
+await page.click('[data-testid="tab-upgrades"]'); await shot('04-hub-upgrades');
+await page.click('[data-testid="tab-truck"]'); await shot('05-hub-truck');
+await page.click('[data-testid="tab-map"]'); await shot('06-hub-locations');
+await page.click('[data-testid="tab-records"]'); await shot('07-hub-stats');
+await page.click('[data-testid="start-day"]'); await shot('08-day-intro');
+await page.click('[data-testid="day-start"]');
+await page.waitForTimeout(4000); await shot('09-play-start');
+await page.evaluate(() => { const a = window.__LB; for (let i=0;i<9;i++) a.advance(1); });
+await shot('10-customers');
+await page.evaluate(() => { const a = window.__LB; a.advance(0.2); });
+// cook one thing to show the station in action
+await page.evaluate(() => {
+  const s = window.__LB.session;
+  const o = s.orders.find(o => o.state === 'waiting' || o.state === 'cooking');
+  if (!o) return;
+  const c = o.components[0];
+  const i = s.stations[c.spec.station].findIndex(sl => sl.status === 'empty');
+  s.interactStation(c.spec.station, i);
+  window.__LB.advance(2.4);
+});
+await shot('11-cooking');
+await page.evaluate(() => window.__LB.autoServe());
+await page.waitForTimeout(300);
+await shot('12-after-serve');
+await page.evaluate(() => window.__LB.endDay());
+await shot('13-results');
+await page.click('[data-testid="next-day"]');
+await shot('14-hub-day2');
+await page.evaluate(() => { window.__LB.giveMoney(4000); });
+await page.click('[data-testid="pause"]').catch(()=>{});
+await page.waitForTimeout(300);
+await page.screenshot({ path: '.qa/15-hub-money.png' });
+// settings
+await page.click('[data-testid="open-settings"]').catch(()=>{});
+await shot('16-settings');
+console.log('errors', errors.slice(0, 6));
+await browser.close();

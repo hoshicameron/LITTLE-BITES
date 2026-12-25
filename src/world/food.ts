@@ -236,6 +236,7 @@ export function dishMesh(recipe: Recipe, quality = 1): THREE.Group {
       m.rotation.y = a;
       y = Math.max(y, 0.12);
     }
+    g.add(m);
   }
   if (quality < 0.6) {
     const burnt = toonFresh(0x4a3a2f);

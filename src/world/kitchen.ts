@@ -58,7 +58,7 @@ export class Kitchen {
     add(shelf, roundedBox(0.9, 0.06, 0.5, 0.03), toon(0xfff0d8), [0, 0, 0]);
     add(shelf, roundedBox(0.06, 0.26, 0.44, 0.02), toon(0xd9b48a), [-0.42, -0.16, 0]);
     add(shelf, roundedBox(0.06, 0.26, 0.44, 0.02), toon(0xd9b48a), [0.42, -0.16, 0]);
-    shelf.position.set(2.72, COUNTER_Y + 0.16, 1.16);
+    shelf.position.set(2.34, COUNTER_Y + 0.16, 1.0);
     this.group.add(shelf);
   }
 
@@ -285,7 +285,7 @@ export class Kitchen {
     }
     this.shelfDishes = [];
     dishes.forEach((dish, i) => {
-      dish.position.set(2.72 + (i % 2) * 0.02, COUNTER_Y + 0.24 + i * 0.02, 1.16 - i * 0.06);
+      dish.position.set(2.34 + (i % 2) * 0.02, COUNTER_Y + 0.24 + i * 0.02, 1.0 - i * 0.06);
       dish.scale.setScalar(0.82);
       dish.rotation.y = i * 0.4;
       this.readyShelf.add(dish);

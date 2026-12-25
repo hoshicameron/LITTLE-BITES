@@ -54,8 +54,9 @@ export class CustomerActor {
     this.parts = this.buildBody(opts.critic === true);
     this.bubblePlate = this.buildBubble();
     this.bubble.add(this.bubblePlate);
-    this.bubble.position.set(0, 1.74, 0.12);
-    this.bubble.scale.setScalar(0.86);
+    this.bubble.position.set(0, 1.8, 0.12);
+    this.bubble.rotation.x = -0.42;
+    this.bubble.scale.setScalar(1);
     this.root.add(this.bubble);
     this.bubble.visible = false;
   }
@@ -327,26 +328,28 @@ export class CustomerActor {
 
   private buildBubble(): THREE.Group {
     const g = new THREE.Group();
-    const panel = add(g, roundedBox(0.52, 0.44, 0.08, 0.12), toon(0xfffaf0), [0, 0, 0]);
+    const outline = add(g, roundedBox(0.62, 0.54, 0.08, 0.14), toon(0x4a3a52), [0, 0, 0]);
+    outline.castShadow = false;
+    const panel = add(g, roundedBox(0.56, 0.48, 0.07, 0.12), toon(0xfff6e9), [0, 0, 0.03]);
     panel.castShadow = false;
-    add(g, roundedBox(0.46, 0.38, 0.02, 0.1), toon(0xffffff), [0, 0, 0.05]);
+    add(g, roundedBox(0.44, 0.36, 0.02, 0.1), toon(0xffe9d0), [0, -0.02, 0.08]);
     const recipe = RECIPE_BY_ID[this.recipeId];
     if (recipe) {
       const dish = dishMesh(recipe, 1);
-      dish.scale.setScalar(0.62);
-      dish.position.set(0, -0.14, 0.12);
-      dish.rotation.x = -0.25;
+      dish.scale.setScalar(0.72);
+      dish.position.set(0, -0.05, 0.14);
+      dish.rotation.x = -0.1;
       this.dishHolder.add(dish);
     }
     g.add(this.dishHolder);
     for (let i = 0; i < 12; i++) {
       const a = (i / 12) * Math.PI * 2;
-      const seg = add(g, roundedBox(0.07, 0.045, 0.03, 0.015), toon(0x6ec6a0), [Math.cos(a) * 0.3, Math.sin(a) * 0.3 + 0.02, 0.02], [0, 0, a]);
+      const seg = add(g, roundedBox(0.075, 0.05, 0.03, 0.018), toon(0x6ec6a0), [Math.cos(a) * 0.34, Math.sin(a) * 0.32 + 0.03, 0.02], [0, 0, a]);
       seg.castShadow = false;
       this.ringSegments.push(seg);
     }
     // little speech-bubble tail
-    const tail = add(g, cone(0.08, 0.16, 4), toon(0xfffaf0), [0.02, -0.28, 0.02], [0, 0, Math.PI]);
+    const tail = add(g, cone(0.1, 0.18, 4), toon(0x4a3a52), [0.02, -0.33, 0.02], [0, 0, Math.PI]);
     tail.castShadow = false;
     return g;
   }

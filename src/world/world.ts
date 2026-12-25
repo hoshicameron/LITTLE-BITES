@@ -17,10 +17,10 @@ export interface WorldCallbacks {
   onDishClick?: (orderId: string) => void;
 }
 
-/** Queue slots outside the service window, receding to the right. */
-export const QUEUE_SLOTS: THREE.Vector3[] = Array.from({ length: 6 }, (_, i) => new THREE.Vector3(3.55 + i * 0.84, 0, 2.7 + i * 0.16));
-export const SPAWN_POINT = new THREE.Vector3(11.0, 0, 5.6);
-export const LEAVE_POINT = new THREE.Vector3(13.5, 0, 8.5);
+/** Queue slots in front of the service window, drifting right and towards the camera. */
+export const QUEUE_SLOTS: THREE.Vector3[] = Array.from({ length: 6 }, (_, i) => new THREE.Vector3(2.15 + i * 0.88, 0, 2.5 + i * 0.2));
+export const SPAWN_POINT = new THREE.Vector3(9.4, 0, 5.2);
+export const LEAVE_POINT = new THREE.Vector3(12.5, 0, 7.6);
 
 export class World {
   readonly scene = new THREE.Scene();
@@ -41,8 +41,8 @@ export class World {
   private dishProxies = new Map<string, THREE.Mesh>();
   private raycaster = new THREE.Raycaster();
   private pointer = new THREE.Vector2();
-  private camTarget = new THREE.Vector3(1.35, 1.5, 1.2);
-  private camBase = new THREE.Vector3(3.7, 6.35, 13.4);
+  private camTarget = new THREE.Vector3(0.75, 1.45, 1.05);
+  private camBase = new THREE.Vector3(2.55, 5.15, 11.3);
   private camDrift = new THREE.Vector2();
   private camShake = 0;
   private introT = -1;
@@ -81,15 +81,19 @@ export class World {
     this.sun.shadow.normalBias = 0.02;
     this.scene.add(this.sun);
     this.scene.add(this.sun.target);
-    this.sun.target.position.set(1.5, 0.6, 1);
+    this.sun.target.position.set(0.8, 0.6, 1);
 
     this.fill = new THREE.DirectionalLight(0xbfd8ff, 0.65);
     this.fill.position.set(-8, 7, -9);
     this.scene.add(this.fill);
 
-    this.windowLight = new THREE.PointLight(0xffd9a0, 3.2, 8, 2);
-    this.windowLight.position.set(0.4, 2.0, 1.9);
+    this.windowLight = new THREE.PointLight(0xffd9a0, 5.5, 9, 2);
+    this.windowLight.position.set(0.6, 2.15, 2.35);
     this.scene.add(this.windowLight);
+
+    const galleyLight = new THREE.PointLight(0xffe6c4, 2.4, 5.2, 2);
+    galleyLight.position.set(0.5, 2.05, 0.45);
+    this.scene.add(galleyLight);
 
     this.scene.add(this.truck.group);
     this.kitchen = new Kitchen((id, slot, slots) => this.truck.stationAnchor(id, slot, slots));
@@ -194,7 +198,7 @@ export class World {
     this.kitchen.setDishes(dishes);
     orders.slice(0, 3).forEach((o, i) => {
       const proxy = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.4, 0.56), new THREE.MeshBasicMaterial({ visible: false }));
-      proxy.position.set(2.72, COUNTER_Y + 0.4, 1.16 - i * 0.06);
+      proxy.position.set(2.34, COUNTER_Y + 0.4, 1.0 - i * 0.06);
       proxy.userData.orderId = o.orderId;
       this.scene.add(proxy);
       this.dishProxies.set(o.orderId, proxy);
