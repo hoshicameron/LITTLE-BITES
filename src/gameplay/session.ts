@@ -350,8 +350,9 @@ export class DaySession {
     const events = (this.day.events ?? []).map((e) => EVENT_BY_ID[e]).filter(Boolean);
     const eventPatience = events.reduce((acc, e) => acc * e.patienceMult, 1);
     const base = 27 + totalPrep * 1.05;
+    const grace = this.day.day <= 2 ? 1.22 : 1;
     const patienceMax =
-      base * archetype.patience * this.location.patienceMult * eventPatience * this.stats.patienceMult;
+      base * grace * archetype.patience * this.location.patienceMult * eventPatience * this.stats.patienceMult;
     const customer: Customer = {
       id: customerId,
       archetypeId: archetype.id,
@@ -400,24 +401,28 @@ export class DaySession {
     for (const id of ['grill', 'fryer', 'drink'] as CookStation[]) {
       const slots = this.stations[id];
       slots.forEach((slot, index) => {
-        if (slot.status !== 'cooking' || !slot.spec) return;
+        if ((slot.status !== 'cooking' && slot.status !== 'ready') || !slot.spec) return;
+        const spec = slot.spec;
         slot.elapsed += dt;
-        const total = slot.spec.cookTime + slot.spec.window + slot.spec.burnTime;
+        const total = spec.cookTime + spec.window + spec.burnTime;
         const k = clamp01(slot.elapsed / total);
-        this.world.kitchen.setCookTint(id, index, slot.elapsed <= slot.spec.cookTime + slot.spec.window ? Math.min(1, slot.elapsed / slot.spec.cookTime) : 1 + (slot.elapsed - slot.spec.cookTime - slot.spec.window) / Math.max(0.1, slot.spec.burnTime) * 0.8);
+        this.world.kitchen.setCookTint(
+          id,
+          index,
+          slot.elapsed <= spec.cookTime + spec.window
+            ? Math.min(1, slot.elapsed / spec.cookTime)
+            : 1 + ((slot.elapsed - spec.cookTime - spec.window) / Math.max(0.1, spec.burnTime)) * 0.8,
+        );
         if (id === 'drink') this.world.kitchen.setFill(id, index, k);
-        if (slot.elapsed >= slot.spec.cookTime) {
+        if (slot.elapsed >= spec.cookTime + spec.window + spec.burnTime) {
+          slot.status = 'ruined';
+          this.burnt += 1;
+          this.sfx('burn');
+          this.world.particles.spawn('smoke', this.world.truck.stationAnchor(id, index, slots.length), 8, { scale: 0.25, life: 1.6 });
+          this.toast('Something is burning!', 'bad');
+          this.emit({ type: 'shake', name: id });
+        } else if (slot.elapsed >= spec.cookTime) {
           slot.status = 'ready';
-        }
-        if (slot.elapsed >= slot.spec.cookTime + slot.spec.window) {
-          // Overcooked: keep it on the station, quality drains.
-          if (slot.elapsed >= slot.spec.cookTime + slot.spec.window + slot.spec.burnTime) {
-            slot.status = 'ruined';
-            this.burnt += 1;
-            this.sfx('burn');
-            this.world.particles.spawn('smoke', this.world.truck.stationAnchor(id, index, slots.length), 8, { scale: 0.25, life: 1.6 });
-            this.toast('Something is burning!', 'bad');
-          }
         }
       });
     }
@@ -450,6 +455,13 @@ export class DaySession {
     }
   }
 
+  /** Gains taper near 100 so reputation stays a long-term climb; losses always apply in full. */
+  private addReputation(raw: number): void {
+    const tapered = raw > 0 ? raw * (1 - Math.pow(this.reputation / 100, 2) * 0.9) : raw;
+    this.reputation = Math.max(0, Math.min(100, this.reputation + tapered));
+    this.repDelta += tapered;
+  }
+
   private customerLeavesAngry(customer: Customer): void {
     customer.state = 'angry';
     const actor = this.world.getActor(customer.id);
@@ -462,8 +474,7 @@ export class DaySession {
       }
     }
     this.lost += 1;
-    this.reputation = Math.max(0, this.reputation - 2.2);
-    this.repDelta -= 2.2;
+    this.addReputation(-2.2);
     this.combo = 0;
     this.sfx('sad');
     this.toast(`${customer.name} left without food.`, 'bad');
@@ -804,8 +815,7 @@ export class DaySession {
       const actor = this.world.getActor(customerId);
       actor?.setMood('angry');
       customer.patience = Math.max(1, customer.patience - 6);
-      this.reputation = Math.max(0, this.reputation - 0.8);
-      this.repDelta -= 0.8;
+      this.addReputation(-0.8);
       this.toast(`${customer.name}: ${CUSTOMER_LINES.wrong[0]}`, 'bad');
       this.heldOrderId = null;
       this.emit({ type: 'assemblyChanged' });
@@ -850,8 +860,7 @@ export class DaySession {
     this.satisfactionCount += 1;
     this.bestSatisfaction = Math.max(this.bestSatisfaction, evaluation.satisfaction);
     const delta = reputationDelta(evaluation.satisfaction, customer.critic === true);
-    this.reputation = Math.max(0, Math.min(100, this.reputation + delta));
-    this.repDelta += delta;
+    this.addReputation(delta);
     customer.satisfaction = Math.max(customer.satisfaction, evaluation.satisfaction);
 
     held.state = 'served';
@@ -906,13 +915,11 @@ export class DaySession {
         const bonus = 60;
         this.money += bonus;
         this.tips += bonus;
-        this.reputation = Math.min(100, this.reputation + 5);
-        this.repDelta += 5;
+        this.addReputation(5);
         this.toast(`Chef Marigold loved it! +${bonus} bonus`, 'critic');
         this.sfx('levelup');
       } else {
-        this.reputation = Math.max(0, this.reputation - 3);
-        this.repDelta -= 3;
+        this.addReputation(-3);
         this.toast('Chef Marigold was not impressed...', 'bad');
       }
     }

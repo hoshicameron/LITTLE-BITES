@@ -10,7 +10,7 @@ export function defaultProgress(): Progress {
     version: 1,
     started: false,
     day: 1,
-    money: 0,
+    money: 30,
     reputation: 40,
     location: 'park',
     unlockedRecipes: [...STARTING_RECIPES],

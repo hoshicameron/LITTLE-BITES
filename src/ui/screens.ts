@@ -170,6 +170,7 @@ export class Screens {
         ${this.goalRow('Earn', data.day.goal.money ? `${data.day.goal.money} coins` : null, false)}
         ${this.goalRow('Serve', data.day.goal.served ? `${data.day.goal.served} customers` : null, false)}
         ${this.goalRow('Satisfaction', data.day.goal.satisfaction ? pct(data.day.goal.satisfaction) : null, false)}
+        <div class="goal-item" style="color:#8a6100"><span class="tick">★</span><span>Goal bonus ${data.day.reward} coins</span></div>
       </div>`;
     dayCard.querySelectorAll('svg').forEach((svg) => {
       svg.setAttribute('width', '14');

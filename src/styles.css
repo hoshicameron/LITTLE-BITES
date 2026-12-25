@@ -228,12 +228,10 @@ h4 {
 
 @keyframes screenIn {
   from {
-    opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(14px) scale(0.995);
   }
   to {
-    opacity: 1;
-    transform: translateY(0);
+    transform: translateY(0) scale(1);
   }
 }
 
@@ -660,11 +658,9 @@ h4 {
 
 @keyframes ticketIn {
   from {
-    opacity: 0;
     transform: translateX(-16px);
   }
   to {
-    opacity: 1;
     transform: translateX(0);
   }
 }
@@ -1036,11 +1032,9 @@ h4 {
 
 @keyframes popIn {
   from {
-    opacity: 0;
     transform: translateX(-50%) scale(0.94);
   }
   to {
-    opacity: 1;
     transform: translateX(-50%) scale(1);
   }
 }
@@ -1196,11 +1190,9 @@ h4 {
 
 @keyframes toastIn {
   from {
-    opacity: 0;
     transform: translateY(-10px) scale(0.96);
   }
   to {
-    opacity: 1;
     transform: translateY(0) scale(1);
   }
 }
@@ -1253,10 +1245,10 @@ h4 {
 
 @keyframes fadeIn {
   from {
-    opacity: 0;
+    background-color: rgba(30, 22, 40, 0);
   }
   to {
-    opacity: 1;
+    background-color: rgba(30, 22, 40, 0.55);
   }
 }
 
@@ -1273,11 +1265,9 @@ h4 {
 
 @keyframes modalIn {
   from {
-    opacity: 0;
     transform: translateY(24px) scale(0.96);
   }
   to {
-    opacity: 1;
     transform: translateY(0) scale(1);
   }
 }
@@ -1350,11 +1340,9 @@ h4 {
 
 @keyframes starPop {
   from {
-    opacity: 0;
     transform: scale(0.4) rotate(-20deg);
   }
   to {
-    opacity: 1;
     transform: scale(1) rotate(0);
   }
 }
@@ -1581,15 +1569,16 @@ input[type='range']::-webkit-slider-thumb {
 }
 
 .hub-mini-row {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 6px;
 }
 
 .hub-mini-row .btn {
-  flex: 1;
-  padding: 9px 6px;
+  padding: 9px 8px;
   font-size: 13px;
   white-space: nowrap;
+  gap: 6px;
 }
 
 .event-badge {

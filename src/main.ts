@@ -326,6 +326,8 @@ class LittleBites {
     const wasFinal = this.pendingResult.isFinal && !this.progress.endingSeen;
     this.pendingResult = null;
     if (wasFinal) {
+      this.progress.endingSeen = true;
+      saveProgress(this.progress);
       this.state = 'ending';
       this.screens.showEnding(this.progress, () => this.continueFreePlay());
       return;
@@ -647,6 +649,72 @@ class LittleBites {
       },
       queueSlots: QUEUE_SLOTS.map((v) => ({ x: v.x, y: v.y, z: v.z })),
       archetypes: Object.keys(ARCHETYPE_BY_ID),
+      save() {
+        saveProgress(self.progress);
+      },
+      buyUpgrade(id: UpgradeId) {
+        self.buyUpgrade(id);
+      },
+      /** Effective cook time for an item, after station upgrades. */
+      cookTimeFor(item: string) {
+        const stats = deriveStats(self.progress);
+        for (const recipe of Object.values(RECIPE_BY_ID)) {
+          const comp = recipe.components.find((c) => c.item === item);
+          if (comp) return comp.cookTime / (stats.cookSpeed[comp.station] ?? 1);
+        }
+        return 0;
+      },
+      /** Plays one order end to end through the session API (long-run testing). */
+      autoServe(): boolean {
+        const s = self.session;
+        if (!s) return false;
+        const step = 1 / 60;
+        const tick = (n = 1) => {
+          for (let i = 0; i < n; i++) {
+            self.elapsed += step;
+            self.world.update(step, self.elapsed);
+            s.update(step);
+          }
+        };
+        const order = s.orders.find((o) => o.state === 'waiting' || o.state === 'cooking');
+        if (!order) return false;
+        for (let guard = 0; guard < 600; guard++) {
+          if (s.getCustomer(order.customerId)?.state === 'waiting') break;
+          tick();
+        }
+        for (let ci = 0; ci < order.components.length; ci++) {
+          if (order.components[ci].state !== 'pending') continue;
+          const station = order.components[ci].spec.station;
+          const index = s.stations[station].findIndex((slot) => slot.status === 'empty');
+          if (index < 0) return false;
+          const slot = () => s.stations[station][index];
+          const live = () => slot().status === 'cooking' || slot().status === 'ready';
+          s.interactStation(station, index);
+          const spec = order.components[ci].spec;
+          if (spec.flip) {
+            let g = 0;
+            while (live() && slot().elapsed < spec.cookTime * 0.45 && g++ < 4000) tick();
+            if (live() && !slot().flipped) s.interactStation(station, index);
+          }
+          const ideal = spec.cookTime + spec.window * 0.5;
+          let g = 0;
+          while (live() && slot().elapsed < ideal && g++ < 4000) tick();
+          if (live()) s.interactStation(station, index);
+          if (order.components[ci].state === 'pending') return false;
+        }
+        if (order.state !== 'assembling') return false;
+        s.openAssembly(order.id);
+        for (const ing of order.assembly) s.addIngredient(ing);
+        s.pickDish(order.id);
+        s.serveCustomer(order.customerId);
+        tick(6);
+        self.hud?.update(0.05);
+        return true;
+      },
+      setQuality(q: 'high' | 'low') {
+        self.progress.settings.quality = q;
+        self.world.setQuality(q);
+      },
     };
   }
 }
@@ -657,7 +725,10 @@ const loading = document.getElementById('loading');
 
 try {
   const game = new LittleBites(canvas, ui);
-  (window as unknown as { __LB__: unknown }).__LB__ = game.debugApi();
+  const debugApi = game.debugApi();
+  const globalWindow = window as unknown as Record<string, unknown>;
+  globalWindow.__LB__ = debugApi;
+  globalWindow.__LB = debugApi;
   window.setTimeout(() => {
     loading?.classList.add('hide');
     window.setTimeout(() => loading?.remove(), 700);
