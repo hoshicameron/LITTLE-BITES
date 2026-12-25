@@ -12,7 +12,7 @@ import { COSMETICS, UPGRADES, EVENT_BY_ID } from '../data/upgrades';
 import { ARCHETYPES } from '../data/customers';
 import { ACHIEVEMENTS } from '../data/achievements';
 import { deriveStats } from '../core/progress';
-import { icon, recipeIcon } from './icons';
+import { avatar, icon, recipeIcon } from './icons';
 import { clear, el, money, pct } from './ui';
 
 export interface UiCallbacks {
@@ -107,6 +107,7 @@ export class Screens {
   showHowToPlay(): void {
     const backdrop = el('div', 'modal-backdrop');
     backdrop.dataset.testid = 'how-to-modal';
+    backdrop.dataset.dismiss = 'escape';
     const modal = el('div', 'modal');
     modal.innerHTML = `
       <h2>How to Play</h2>
@@ -148,7 +149,7 @@ export class Screens {
     this.hubData = data;
     this.clearAll();
     const p = data.progress;
-    const screen = el('div', 'screen');
+    const screen = el('div', 'screen dim');
     const hub = el('div', 'hub panel');
 
     // sidebar
@@ -291,7 +292,7 @@ export class Screens {
         ${ARCHETYPES.filter((a) => a.minDay <= p.day)
           .map(
             (a) => `<div class="card" style="padding:9px">
-              <div class="card-row"><span style="width:26px;height:26px;border-radius:50%;background:#${a.palette.fur.toString(16).padStart(6, '0')};border:2px solid rgba(0,0,0,.12)"></span>
+              <div class="card-row"><span class="avatar-chip">${avatar(a)}</span>
               <div><div class="card-title" style="font-size:14px">${a.name} <span style="font-weight:600;color:var(--ink-soft);font-size:11px">${a.species}</span></div>
               <div class="card-desc" style="font-size:11.5px">${a.trait}${a.favorite ? ` · loves ${RECIPE_BY_ID[a.favorite]?.name ?? a.favorite}` : ''}</div></div></div>
             </div>`,
@@ -543,8 +544,8 @@ export class Screens {
       </div>
       <div class="results-grid">
         <div class="result-stat"><span>Sales</span><span class="value">${money(result.earned)}</span></div>
-        <div class="result-stat good"><span>Tips</span><span class="value">+${money(result.tips)}</span></div>
-        <div class="result-stat"><span>Ingredients</span><span class="value">-${money(result.spent)}</span></div>
+        <div class="result-stat ${result.tips ? 'good' : ''}"><span>Tips</span><span class="value">${result.tips ? `+${money(result.tips)}` : '—'}</span></div>
+        <div class="result-stat"><span>Ingredients</span><span class="value">${result.spent ? `-${money(result.spent)}` : '—'}</span></div>
         <div class="result-stat ${result.bonus ? 'good' : ''}"><span>Goal bonus</span><span class="value">${result.bonus ? `+${money(result.bonus)}` : '—'}</span></div>
         <div class="result-stat"><span>Perfect cooks</span><span class="value">${result.perfect}</span></div>
         <div class="result-stat ${result.burnt ? 'bad' : ''}"><span>Burnt</span><span class="value">${result.burnt}</span></div>
@@ -634,6 +635,7 @@ export class Screens {
     this.settingsDraft = { ...settings };
     const backdrop = el('div', 'modal-backdrop');
     backdrop.dataset.testid = 'settings-modal';
+    backdrop.dataset.dismiss = 'escape';
     const modal = el('div', 'modal');
     modal.innerHTML = `<h2>Settings</h2><div class="modal-sub">Make it sound and look just right.</div>`;
     const musicRow = el('div', 'setting-row');
@@ -715,6 +717,7 @@ export class Screens {
   showAchievements(p: Progress): void {
     const backdrop = el('div', 'modal-backdrop');
     backdrop.dataset.testid = 'achievements-modal';
+    backdrop.dataset.dismiss = 'escape';
     const modal = el('div', 'modal');
     modal.innerHTML = `<h2>Awards</h2><div class="modal-sub">${p.achievements.length} of ${ACHIEVEMENTS.length} collected</div>`;
     const grid = el('div', 'ach-grid');
@@ -753,6 +756,10 @@ export class Screens {
     node.style.zIndex = '40';
     this.layer.appendChild(node);
     window.setTimeout(() => node.remove(), 2600);
+  }
+
+  hasDismissableModal(): boolean {
+    return this.layer.querySelector('.modal-backdrop[data-dismiss="escape"]') !== null;
   }
 
   closeTopModal(): void {

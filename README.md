@@ -7,7 +7,9 @@ Everything you see is generated in code: the truck, the customers, the food, the
 the weather. There are no external art assets, so the whole game ships as a single static
 bundle of HTML, CSS, JavaScript and two font files.
 
-![title](.qa/01-title.png)
+![Title screen](docs/screenshots/01-title.jpg)
+![A day at the window](docs/screenshots/12-cooking.jpg)
+![Between days in the hub](docs/screenshots/03-hub-map.jpg)
 
 ## Play it
 

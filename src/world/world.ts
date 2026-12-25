@@ -263,6 +263,7 @@ export class World {
   update(dt: number, time: number): void {
     this.truck.update(dt, time);
     this.kitchen.update(dt, time);
+    this.kitchen.faceCamera(this.camera.quaternion);
     this.env.update(dt, time);
     this.particles.update(dt);
     for (const actor of this.actors.values()) actor.update(dt, time);

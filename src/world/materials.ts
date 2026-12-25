@@ -161,8 +161,15 @@ export function makeSignTexture(
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   const font = opts.font ?? '800';
-  const size = opts.sub ? h * 0.34 : h * 0.46;
-  ctx.font = `${font} ${size}px "Baloo 2", "Trebuchet MS", sans-serif`;
+  let size = opts.sub ? h * 0.34 : h * 0.46;
+  const family = '"Baloo 2", "Trebuchet MS", sans-serif';
+  ctx.font = `${font} ${size}px ${family}`;
+  const maxW = w * 0.86;
+  const measured = ctx.measureText(text).width;
+  if (measured > maxW) {
+    size = Math.floor(size * (maxW / measured));
+    ctx.font = `${font} ${size}px ${family}`;
+  }
   ctx.fillText(text, w / 2, opts.sub ? h * 0.42 : h * 0.52);
   if (opts.sub) {
     ctx.font = `600 ${h * 0.15}px Nunito, "Trebuchet MS", sans-serif`;

@@ -109,7 +109,7 @@ export class Truck {
   /** Upper body built as a shell so the service window is a real opening. */
   private buildShell(): void {
     const body = toon(this.paintColor);
-    const inner = toon(0x6d4a44);
+    const inner = toon(0xf3d9b6);
     const wood = toon(0xbb8a5e);
     const cream = toon(0xfff6e9);
     const frontZ = 1.1;
@@ -123,10 +123,46 @@ export class Truck {
     add(this.group, roundedBox(0.1, 1.36, 2.2, 0.04), body, [3.1, 1.86, 0]);
     // interior walls (slightly darker so the inside reads as depth)
     add(this.group, roundedBox(6.0, 1.3, 0.06, 0.02), inner, [0, 1.86, -1.04]);
+    // ceiling panel: unlit-ish so the galley never falls into shadow
+    add(this.group, roundedBox(6.0, 0.02, 2.08, 0.01), toon(0xfff1da, { emissive: 0x2a1c10 }), [0, 2.46, 0]);
     add(this.group, roundedBox(0.06, 1.3, 2.1, 0.02), inner, [-3.03, 1.86, 0]);
     add(this.group, roundedBox(0.06, 1.3, 2.1, 0.02), inner, [3.03, 1.86, 0]);
     // interior floor / work surface
     add(this.group, roundedBox(6.0, 0.1, 2.14, 0.03), wood, [0, 1.19, 0]);
+
+    // tiled splashback behind the counter
+    add(this.group, roundedBox(4.7, 0.68, 0.03, 0.01), toon(0xbfe3d6), [0.63, 1.6, -1.0]);
+    for (let row = 0; row < 2; row++) {
+      for (let col = 0; col < 13; col++) {
+        const light = (row + col) % 2 === 0;
+        add(
+          this.group,
+          roundedBox(0.32, 0.28, 0.02, 0.008),
+          toon(light ? 0xe6f6ee : 0xd2ece0),
+          [-1.42 + col * 0.34, 1.42 + row * 0.32, -0.985],
+        );
+      }
+    }
+
+    // back-wall dressing: shelf with jars, utensil rail, warm string lights
+    add(this.group, roundedBox(2.4, 0.06, 0.24, 0.02), toon(0xc98f5e), [0.1, 2.16, -0.9]);
+    const jars = [0xe2b45a, 0xd46a4f, 0x8fbf6a, 0xf0d9a8, 0xb98ab0];
+    for (let i = 0; i < 5; i++) {
+      add(this.group, cylinder(0.06, 0.06, 0.17, 10), toon(jars[i]), [-0.72 + i * 0.3, 2.28, -0.9]);
+      add(this.group, cylinder(0.045, 0.05, 0.03, 10), toon(0xfff6e9), [-0.72 + i * 0.3, 2.38, -0.9]);
+    }
+    add(this.group, cylinder(0.015, 0.015, 1.9, 6), toon(0x9aa3ad), [0.1, 1.98, -0.96], [0, 0, Math.PI / 2]);
+    for (let i = 0; i < 4; i++) {
+      const x = -0.6 + i * 0.45;
+      add(this.group, roundedBox(0.05, 0.22, 0.02, 0.02), toon(0x8d8d94), [x, 1.86, -0.94]);
+      add(this.group, roundedBox(0.09, 0.05, 0.03, 0.02), toon(0x6f7a86), [x, 1.76, -0.93]);
+    }
+    const bulbColors = [0xffd166, 0xffb3c1, 0xffd166, 0xa8e0c0, 0xffd166, 0xffb3c1, 0xffd166];
+    for (let i = 0; i < 7; i++) {
+      const x = -1.7 + i * 0.58;
+      const drop = Math.sin((i / 6) * Math.PI) * 0.08;
+      add(this.group, sphere(0.035, 8), glow(bulbColors[i], 1.2), [x, 2.44 - drop, -0.72]);
+    }
 
     // front wall around the window opening
     add(this.group, roundedBox(1.66, 1.36, 0.1, 0.04), body, [-2.27, 1.86, frontZ]);

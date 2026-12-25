@@ -414,6 +414,15 @@ export class DaySession {
             : 1 + ((slot.elapsed - spec.cookTime - spec.window) / Math.max(0.1, spec.burnTime)) * 0.8,
         );
         if (id === 'drink') this.world.kitchen.setFill(id, index, k);
+        this.world.kitchen.setCookRing(
+          id,
+          index,
+          slot.elapsed,
+          spec.cookTime,
+          spec.window,
+          total,
+          slot.status === 'ready' ? 'ready' : 'cooking',
+        );
         if (slot.elapsed >= spec.cookTime + spec.window + spec.burnTime) {
           slot.status = 'ruined';
           this.burnt += 1;

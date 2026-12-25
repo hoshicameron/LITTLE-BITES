@@ -108,7 +108,8 @@ class LittleBites {
   private onKey(e: KeyboardEvent): void {
     if (e.repeat) return;
     if (e.key === 'Escape') {
-      if (this.state === 'play') this.setPaused(!this.paused);
+      if (this.screens.hasDismissableModal()) this.screens.closeTopModal();
+      else if (this.state === 'play') this.setPaused(!this.paused);
       else if (this.state === 'hub') this.openSettings();
       return;
     }
@@ -627,6 +628,12 @@ class LittleBites {
         self.progress.day = Math.max(1, Math.floor(n));
         saveProgress(self.progress);
       },
+      selectLocation(id: string) {
+        self.selectLocation(id);
+      },
+      showHub() {
+        self.showHub();
+      },
       forceSpawn() {
         return self.session?.forceSpawn() ?? false;
       },
@@ -665,7 +672,7 @@ class LittleBites {
         return 0;
       },
       /** Plays one order end to end through the session API (long-run testing). */
-      autoServe(): boolean {
+      autoServe(stopAtAssembly = false): boolean {
         const s = self.session;
         if (!s) return false;
         const step = 1 / 60;
@@ -708,6 +715,11 @@ class LittleBites {
         }
         if (order.state !== 'assembling') return false;
         s.openAssembly(order.id);
+        if (stopAtAssembly) {
+          tick(2);
+          self.hud?.update(0.05);
+          return true;
+        }
         for (const ing of order.assembly) s.addIngredient(ing);
         s.pickDish(order.id);
         s.serveCustomer(order.customerId);

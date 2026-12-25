@@ -116,3 +116,39 @@ export function ingredientIcon(id: string): string {
   };
   return icon(map[id] ?? id);
 }
+
+/** A round little portrait for hub cards, drawn from an archetype palette. */
+export function avatar(a: { species: string; palette: { fur: number; belly: number; ear?: number; accent?: number } }): string {
+  const hex = (n: number) => `#${n.toString(16).padStart(6, '0')}`;
+  const fur = hex(a.palette.fur);
+  const belly = hex(a.palette.belly);
+  const ear = hex(a.palette.ear ?? a.palette.fur);
+  const dark = '#3a2b45';
+  const species = a.species.toLowerCase();
+  const ears = species === 'rabbit'
+    ? `<ellipse cx="17" cy="13" rx="6" ry="13" fill="${fur}"/><ellipse cx="47" cy="13" rx="6" ry="13" fill="${fur}"/>
+       <ellipse cx="17" cy="14" rx="3" ry="8" fill="${ear}"/><ellipse cx="47" cy="14" rx="3" ry="8" fill="${ear}"/>`
+    : species === 'bear' || species === 'panda'
+      ? `<circle cx="16" cy="16" r="9" fill="${fur}"/><circle cx="48" cy="16" r="9" fill="${fur}"/>
+         <circle cx="16" cy="16" r="4.5" fill="${ear}"/><circle cx="48" cy="16" r="4.5" fill="${ear}"/>`
+      : species === 'fox'
+        ? `<path d="M12 24 L16 6 L30 16 Z" fill="${fur}"/><path d="M52 24 L48 6 L34 16 Z" fill="${fur}"/>`
+        : species === 'raccoon'
+          ? `<circle cx="15" cy="17" r="8.5" fill="${fur}"/><circle cx="49" cy="17" r="8.5" fill="${fur}"/>
+             <circle cx="15" cy="17" r="4" fill="${belly}"/><circle cx="49" cy="17" r="4" fill="${belly}"/>`
+          : `<path d="M12 22 L15 7 L30 16 Z" fill="${fur}"/><path d="M52 22 L49 7 L34 16 Z" fill="${fur}"/>`;
+  const mask = species === 'raccoon'
+    ? `<path d="M14 30 Q32 22 50 30 Q50 38 32 38 Q14 38 14 30 Z" fill="${dark}" opacity=".72"/>`
+    : '';
+  return `<svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true">
+    ${ears}
+    <circle cx="32" cy="33" r="18" fill="${fur}"/>
+    ${mask}
+    <ellipse cx="32" cy="41" rx="9" ry="7" fill="${belly}"/>
+    <circle cx="25.5" cy="31" r="2.6" fill="${dark}"/>
+    <circle cx="38.5" cy="31" r="2.6" fill="${dark}"/>
+    <ellipse cx="32" cy="37.5" rx="2.4" ry="1.8" fill="${dark}"/>
+    <circle cx="20" cy="37" r="2.6" fill="${ear}" opacity=".55"/>
+    <circle cx="44" cy="37" r="2.6" fill="${ear}" opacity=".55"/>
+  </svg>`;
+}

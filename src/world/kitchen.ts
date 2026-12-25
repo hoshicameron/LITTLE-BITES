@@ -10,6 +10,8 @@ interface SlotVisual {
   item: RawItem | null;
   itemName: string;
   progress: number;
+  ring?: THREE.Group;
+  segments?: THREE.Mesh[];
 }
 
 interface StationVisual {
@@ -46,6 +48,13 @@ export class Kitchen {
   private shakeUntil: Record<StationId, number> = { grill: 0, fryer: 0, drink: 0, prep: 0 };
   private readyShelf = new THREE.Group();
   private shelfDishes: THREE.Object3D[] = [];
+  private ringMats = {
+    off: new THREE.MeshBasicMaterial({ color: 0x6a5b70, transparent: true, opacity: 0.45 }),
+    target: new THREE.MeshBasicMaterial({ color: 0xffc94d, transparent: true, opacity: 0.75 }),
+    fill: new THREE.MeshBasicMaterial({ color: 0xfff3d0 }),
+    hot: new THREE.MeshBasicMaterial({ color: 0xff7a5c }),
+    done: new THREE.MeshBasicMaterial({ color: 0x9be8b8 }),
+  };
 
   constructor(anchors: (id: StationId, slot: number, slots: number) => THREE.Vector3) {
     this.anchors = anchors;
@@ -72,6 +81,14 @@ export class Kitchen {
         disposeTree(existing.group);
       }
       const station = this.buildStation(id, slots[id]);
+      if (id !== 'prep') {
+        station.slots.forEach((slotVisual, i) => {
+          const { ring, segments } = this.makeRing((i - (slots[id] - 1) / 2) * 0.44);
+          slotVisual.ring = ring;
+          slotVisual.segments = segments;
+          station.group.add(ring);
+        });
+      }
       this.stations[id] = station;
       this.group.add(station.group);
       for (let i = 0; i < slots[id]; i++) {
@@ -87,6 +104,24 @@ export class Kitchen {
         this.hitboxes.push(hit);
       }
     }
+  }
+
+  /** Circular cook gauge that hovers over a station slot and faces the camera. */
+  private makeRing(x: number): { ring: THREE.Group; segments: THREE.Mesh[] } {
+    const ring = new THREE.Group();
+    ring.position.set(x, 0.44, 0.48);
+    ring.visible = false;
+    const segments: THREE.Mesh[] = [];
+    const geo = new THREE.BoxGeometry(0.028, 0.062, 0.016);
+    for (let i = 0; i < 14; i++) {
+      const a = (i / 14) * Math.PI * 2 - Math.PI / 2;
+      const seg = new THREE.Mesh(geo, this.ringMats.off);
+      seg.position.set(Math.cos(a) * 0.125, Math.sin(a) * 0.125, 0);
+      seg.rotation.z = a + Math.PI / 2;
+      ring.add(seg);
+      segments.push(seg);
+    }
+    return { ring, segments };
   }
 
   private buildStation(id: StationId, slotCount: number): StationVisual {
@@ -121,55 +156,58 @@ export class Kitchen {
       }
     } else if (id === 'fryer') {
       // fryer with oil vat and basket
-      add(group, roundedBox(width, 0.4, 0.5, 0.04), toon(0x6f7a86), [0, 0.2, 0]);
-      add(group, roundedBox(width - 0.06, 0.05, 0.44, 0.02), toon(0x3f4650), [0, 0.4, 0]);
+      add(group, roundedBox(width, 0.32, 0.5, 0.04), toon(0xc3ccd6), [0, 0.16, 0]);
+      add(group, roundedBox(width - 0.06, 0.05, 0.44, 0.02), toon(0x3f4650), [0, 0.33, 0]);
       const oil = toonFresh(0xc9902f);
       oil.transparent = true;
       oil.opacity = 0.9;
       glowMats.push(oil);
       for (let i = 0; i < slotCount; i++) {
         const sx = (i - (slotCount - 1) / 2) * 0.44;
-        add(group, roundedBox(0.36, 0.02, 0.36, 0.01), oil, [sx, 0.4, 0]);
+        add(group, roundedBox(0.36, 0.02, 0.36, 0.01), oil, [sx, 0.33, 0]);
         // basket frame
-        add(group, torus(0.15, 0.012, 4), toon(0x9aa3ad), [sx, 0.44, 0], [Math.PI / 2, 0, 0]);
-        add(group, roundedBox(0.02, 0.2, 0.02, 0.008), toon(0x9aa3ad), [sx + 0.14, 0.52, 0.14], [0.2, 0, 0.1]);
+        add(group, torus(0.16, 0.014, 4), toon(0x9aa3ad), [sx, 0.35, 0], [Math.PI / 2, 0, 0]);
+        for (const a of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) {
+          add(group, roundedBox(0.02, 0.06, 0.02, 0.008), toon(0x9aa3ad), [sx + Math.cos(a) * 0.15, 0.32, Math.sin(a) * 0.15]);
+        }
+        add(group, roundedBox(0.02, 0.2, 0.02, 0.008), toon(0x9aa3ad), [sx + 0.14, 0.43, 0.14], [0.2, 0, 0.1]);
+        add(group, roundedBox(0.13, 0.035, 0.035, 0.012), toon(0xe2604f), [sx + 0.2, 0.52, 0.19], [0.2, 0, 0.1]);
         const root = new THREE.Group();
-        root.position.set(sx, 0.38, 0);
+        root.position.set(sx, 0.31, 0);
         group.add(root);
         slots.push({ root, item: null, itemName: '', progress: 0 });
         for (let b = 0; b < 5; b++) {
-          const bubble = add(group, sphere(0.022, 6), toon(0xfff3c4, { opacity: 0.75 }), [sx + (Math.random() - 0.5) * 0.24, 0.42, (Math.random() - 0.5) * 0.22]);
+          const bubble = add(group, sphere(0.022, 6), toon(0xfff3c4, { opacity: 0.75 }), [sx + (Math.random() - 0.5) * 0.24, 0.35, (Math.random() - 0.5) * 0.22]);
           bubble.visible = false;
           bubble.userData.phase = Math.random() * Math.PI * 2;
-          bubble.userData.baseY = 0.42;
+          bubble.userData.baseY = 0.35;
           bubble.userData.station = id;
           bubbles.push(bubble);
         }
       }
       // control panel
-      add(group, roundedBox(width - 0.1, 0.16, 0.04, 0.02), toon(0x3f4650), [0, 0.2, 0.25]);
-      add(group, cylinder(0.035, 0.035, 0.03, 8), toon(0xffd166), [-width / 2 + 0.14, 0.2, 0.28], [Math.PI / 2, 0, 0]);
-      add(group, sphere(0.026, 8), glow(0x6ec6a0, 1.4), [width / 2 - 0.14, 0.2, 0.28]);
-      add(group, roundedBox(width - 0.16, 0.05, 0.02, 0.01), toon(0x2f3640), [0, 0.08, 0.26]);
+      add(group, roundedBox(width - 0.1, 0.13, 0.04, 0.02), toon(0x3f4650), [0, 0.16, 0.25]);
+      add(group, cylinder(0.035, 0.035, 0.03, 8), toon(0xffd166), [-width / 2 + 0.14, 0.16, 0.28], [Math.PI / 2, 0, 0]);
+      add(group, sphere(0.026, 8), glow(0x6ec6a0, 1.4), [width / 2 - 0.14, 0.16, 0.28]);
+      add(group, roundedBox(width - 0.16, 0.05, 0.02, 0.01), toon(0x2f3640), [0, 0.05, 0.26]);
     } else if (id === 'drink') {
-      // soda fountain
-      add(group, roundedBox(width, 0.26, 0.42, 0.04), toon(0xfff3e2), [0, 0.13, -0.02]);
-      add(group, roundedBox(width - 0.06, 0.44, 0.14, 0.04), toon(0xe8684f), [0, 0.46, -0.16]);
-      add(group, roundedBox(width - 0.14, 0.2, 0.05, 0.02), toon(0x3a2b45), [0, 0.5, -0.09]);
+      // soda fountain: low cabinet, mint back splash, tap tower
+      add(group, roundedBox(width, 0.24, 0.44, 0.04), toon(0xd8ebe0), [0, 0.12, 0]);
+      add(group, roundedBox(width + 0.02, 0.03, 0.46, 0.02), toon(0xc0a883), [0, 0.25, 0]);
+      add(group, roundedBox(width - 0.06, 0.28, 0.05, 0.02), toon(0xbfe3d6), [0, 0.4, -0.2]);
+      add(group, roundedBox(0.3, 0.09, 0.02, 0.02), toon(0x3a2b45), [0, 0.47, -0.17]);
+      const cupColors = [0xff8fb0, 0x8fd06a, 0xffd166];
       for (let i = 0; i < slotCount; i++) {
         const sx = (i - (slotCount - 1) / 2) * 0.44;
-        add(group, cylinder(0.05, 0.05, 0.06, 10), toon(0x9aa3ad), [sx, 0.36, -0.1]);
-        add(group, cylinder(0.035, 0.035, 0.06, 8), toon(0x3a2b45), [sx, 0.32, -0.1]);
-        // drip tray
-        add(group, roundedBox(0.24, 0.02, 0.16, 0.01), toon(0x9aa3ad), [sx, 0.26, 0.06]);
+        add(group, roundedBox(0.11, 0.17, 0.11, 0.02), toon(0x9aa3ad), [sx, 0.34, -0.11]);
+        add(group, cylinder(0.018, 0.018, 0.09, 6), toon(0x3a2b45), [sx, 0.27, -0.07], [Math.PI / 2, 0, 0]);
+        add(group, roundedBox(0.22, 0.02, 0.15, 0.01), toon(0x9aa3ad), [sx, 0.28, 0.04]);
         const root = new THREE.Group();
-        root.position.set(sx, 0.27, 0.06);
+        root.position.set(sx, 0.29, 0.04);
         group.add(root);
         slots.push({ root, item: null, itemName: '', progress: 0 });
-        const cupColors = [0xff8fb0, 0x8fd06a, 0xffd166];
-        add(group, cylinder(0.05, 0.04, 0.1, 8), toon(cupColors[i % 3]), [sx + 0.16, 0.32, 0.02]);
+        add(group, cylinder(0.05, 0.04, 0.1, 8), toon(cupColors[i % 3]), [sx + 0.17, 0.32, -0.02]);
       }
-      add(group, roundedBox(width - 0.2, 0.08, 0.02, 0.01), toon(0xffd166), [0, 0.62, -0.12]);
     } else {
       // prep board
       add(group, roundedBox(width, 0.1, 0.5, 0.03), toon(0x9c6b45), [0, 0.05, 0]);
@@ -238,6 +276,7 @@ export class Kitchen {
     }
     slotVisual.itemName = '';
     slotVisual.progress = 0;
+    if (slotVisual.ring) slotVisual.ring.visible = false;
   }
 
   /** tint: 0 = raw, 1 = perfectly cooked, 1.6+ = burnt. */
@@ -263,6 +302,51 @@ export class Kitchen {
     if (fill) {
       fill.scale.y = Math.max(0.02, ratio);
       fill.position.y = 0.02 + ratio * 0.09;
+    }
+  }
+
+  /** Cook gauge: a ring of segments that fills up, gold in the perfect window, red after. */
+  setCookRing(
+    id: StationId,
+    slot: number,
+    elapsed: number,
+    cookTime: number,
+    window: number,
+    total: number,
+    state: string,
+  ): void {
+    const slotVisual = this.stations[id]?.slots[slot];
+    if (!slotVisual?.ring || !slotVisual.segments) return;
+    const ring = slotVisual.ring;
+    if (state === 'empty') {
+      ring.visible = false;
+      return;
+    }
+    ring.visible = true;
+    const segs = slotVisual.segments;
+    const n = segs.length;
+    const done = state === 'ready';
+    const ratio = done ? 1 : Math.min(1, elapsed / Math.max(0.001, total));
+    const filled = Math.round(ratio * n);
+    const startWin = Math.round((cookTime / Math.max(0.001, total)) * n);
+    const endWin = Math.round(((cookTime + window) / Math.max(0.001, total)) * n);
+    const past = elapsed > cookTime + window;
+    segs.forEach((seg, i) => {
+      if (done) seg.material = this.ringMats.done;
+      else if (i < filled) seg.material = past ? this.ringMats.hot : this.ringMats.fill;
+      else if (i >= startWin && i <= endWin) seg.material = this.ringMats.target;
+      else seg.material = this.ringMats.off;
+    });
+    const pulse = done ? 1 + Math.sin(performance.now() * 0.008) * 0.08 : 1;
+    ring.scale.setScalar(pulse);
+  }
+
+  /** Point every cook gauge at the camera so the arcs stay readable. */
+  faceCamera(quat: THREE.Quaternion): void {
+    for (const id of ['grill', 'fryer', 'drink'] as StationId[]) {
+      for (const slotVisual of this.stations[id]?.slots ?? []) {
+        slotVisual.ring?.quaternion.copy(quat);
+      }
     }
   }
 

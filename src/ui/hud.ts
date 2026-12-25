@@ -38,6 +38,7 @@ export class Hud {
   private unsub: (() => void) | null = null;
   private assemblyEl: HTMLElement | null = null;
   private assemblySignature = '';
+  private lastToastAt = 0;
 
   constructor(private session: DaySession, private cb: HudCallbacks) {
     this.root.id = 'hud';
@@ -78,10 +79,13 @@ export class Hud {
 
   private onEvent(e: SessionEvent): void {
     if (e.type === 'toast' && e.text) {
+      const now = performance.now();
+      if (now - this.lastToastAt < 900) this.toasts.lastElementChild?.remove();
+      this.lastToastAt = now;
       const node = el('div', `toast ${e.kind ?? 'info'}`, e.text);
       this.toasts.appendChild(node);
       window.setTimeout(() => node.remove(), 3200);
-      while (this.toasts.children.length > 3) this.toasts.firstChild?.remove();
+      while (this.toasts.children.length > 2) this.toasts.firstChild?.remove();
     } else if (e.type === 'float' && e.text) {
       const node = el('div', `floater ${e.kind === 'bad' ? 'bad' : ''}`, e.text);
       node.style.left = `${e.x ?? 0}px`;

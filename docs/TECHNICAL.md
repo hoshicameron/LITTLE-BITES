@@ -32,7 +32,7 @@ src/
   world/
     world.ts      scene, camera, lighting, actors, click routing
     truck.ts      truck body, tiers, cosmetics, station anchors
-    kitchen.ts    station visuals, slot items, cooking feedback
+    kitchen.ts    station visuals, slot items, cook gauge, cooking feedback
     character.ts  procedural animal customers, moods, bubbles
     food.ts       ingredient, raw-item and plated-dish meshes
     environment.ts procedural parks, weather
